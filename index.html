@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hair We Go! — 60 秒植髮挑戰</title>
+<style>
+:root{--ink:#342d33;--muted:#897c83;--pink:#f6bbca;--rose:#bf617f;--cream:#fffaf3;--line:#e9d9dc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 15%,#ffebf0,transparent 45%),radial-gradient(circle at 85% 85%,#e7f4ed,transparent 35%),#fffaf7;font-family:ui-rounded,"Noto Sans TC",system-ui,-apple-system,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px}
+.shell{width:min(1020px,100%);display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:stretch}
+.panel,.side{background:rgba(255,255,255,.88);border:1px solid #f0e0e1;box-shadow:0 18px 50px #9c68731f;border-radius:28px}
+.panel{padding:22px 26px 24px;text-align:center;position:relative;overflow:hidden}
+.eyebrow{letter-spacing:3px;font-weight:800;color:var(--rose);font-size:11px}.title{font-size:clamp(28px,5vw,43px);font-weight:900;letter-spacing:-1.8px;margin:2px 0}.subtitle{color:var(--muted);font-size:13px;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.stat{background:#fff6f7;border:1px solid #f4e5e8;border-radius:16px;padding:11px 14px}.stat small{display:block;color:var(--muted);font-size:11px;font-weight:700}.stat strong{display:block;font-size:30px;font-variant-numeric:tabular-nums}.stat strong span{font-size:12px;color:var(--muted)}
+.arena{background:linear-gradient(#fff7ef,#fcece9);border-radius:22px;position:relative;overflow:hidden;max-width:470px;margin:auto}.arena svg{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}.arena.ready svg{cursor:default}.arena.playing svg{cursor:crosshair}.arena:before{content:"";position:absolute;inset:12px;border:1px dashed #d9bfc044;border-radius:20px;pointer-events:none}.hint{font-size:12px;color:#9a7276;margin:7px 0 0}
+.controls{display:flex;gap:10px;justify-content:center;margin-top:15px}button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 18px;font-weight:800;transition:transform .14s,opacity .14s}button:active{transform:scale(.96)}.primary{background:#cc7290;color:white;min-width:170px;box-shadow:0 7px 0 #a55471}.secondary{background:#f6eff0;color:#89576a}button:disabled{opacity:.5;cursor:not-allowed}.side{padding:25px 23px;display:flex;flex-direction:column;gap:16px}.side h2{margin:4px 0 0;font-size:20px}.side p{font-size:13px;line-height:1.8;color:#756c73;margin:0}.best{background:#fef1db;border-radius:18px;padding:20px;text-align:center}.best small{font-size:12px;color:#88735b}.best strong{font-size:38px;display:block;color:#9d6f30}.guide{padding-left:20px;font-size:13px;line-height:2;color:#746c70;margin:0}.tag{display:inline-flex;align-items:center;border-radius:20px;background:#e9f5ee;color:#47785b;font-size:11px;font-weight:750;padding:6px 10px;width:max-content}.footer{font-size:11px;color:#998a8d;margin-top:auto}.progress{height:9px;border-radius:99px;background:#f2e6e4;overflow:hidden}.progress>div{height:100%;width:100%;background:linear-gradient(90deg,#d990a7,#e5acb8);transition:width .09s linear}.overlay{position:absolute;inset:0;background:#4b394755;display:none;justify-content:center;align-items:center;padding:20px}.overlay.show{display:flex}.result{width:min(285px,100%);background:#fffaf7;border-radius:25px;padding:24px;box-shadow:0 15px 55px #422d4144}.result h2{margin:2px 0 6px}.result strong{font-size:48px;color:#bd6b89}.result p{color:#816f78;font-size:13px}.result button{margin-top:10px}
+#hairLayer path{stroke:#4a3030;stroke-linecap:round;fill:none}.pop{position:absolute;color:#b9597e;font-weight:800;pointer-events:none;animation:rise .55s ease-out forwards}@keyframes rise{to{opacity:0;transform:translateY(-25px)}}
+@media(max-width:760px){body{padding:10px;align-items:flex-start}.shell{grid-template-columns:1fr;gap:12px}.panel{padding:17px 14px}.side{padding:18px}.side h2{font-size:18px}.stats{margin:8px 0}.stat strong{font-size:25px}.controls{margin-top:12px}.title{font-size:31px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<section class="panel">
+  <div class="eyebrow">MINI GAME · BIOMEDICAL ENGINEERING</div>
+  <h1 class="title">Hair We Go! 🌱</h1><p class="subtitle">60 秒植髮大挑戰 · 點哪裡，長哪裡！</p>
+  <div class="stats"><div class="stat"><small>⏱ 剩餘時間</small><strong id="clock">60.0<span> 秒</span></strong></div><div class="stat"><small>🌱 成功植髮</small><strong id="count">0<span> 根</span></strong></div></div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="arena ready" id="arena">
+  <svg id="head" viewBox="0 0 360 390" role="img" aria-label="可點擊頭頂植髮的卡通人物">
+    <defs><linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8cdac"/><stop offset="1" stop-color="#e8a780"/></linearGradient><clipPath id="scalpClip"><ellipse cx="180" cy="112" rx="92" ry="76"/></clipPath></defs>
+    <circle cx="52" cy="69" r="6" fill="#f3d8ce"/><circle cx="309" cy="91" r="8" fill="#f3d8ce"/><path d="M60 300q12-24 25 0M282 50q12-25 24 0" stroke="#ebc8c6" fill="none" stroke-width="4" stroke-linecap="round"/>
+    <path d="M84 338Q104 315 140 308H220Q261 318 280 338L303 390H57Z" fill="#b8cecb"/>
+    <rect x="146" y="278" width="68" height="56" rx="25" fill="#e7a77f"/>
+    <ellipse cx="79" cy="211" rx="20" ry="36" fill="#edb28d" stroke="#cb926f" stroke-width="2"/>
+    <ellipse cx="281" cy="211" rx="20" ry="36" fill="#edb28d" stroke="#cb926f" stroke-width="2"/>
+    <ellipse cx="180" cy="190" rx="108" ry="147" fill="url(#skin)" stroke="#ca9374" stroke-width="3"/>
+    <ellipse cx="180" cy="112" rx="92" ry="76" fill="#e6a782" fill-opacity=".25" stroke="#ae7584" stroke-width="2.5" stroke-dasharray="7 6"/>
+    <g id="hairLayer" clip-path="url(#scalpClip)"></g>
+    <path d="M115 199q20-14 42 0M203 199q20-14 42 0" fill="none" stroke="#71514a" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="139" cy="213" rx="8" ry="10" fill="#49383a"/><ellipse cx="221" cy="213" rx="8" ry="10" fill="#49383a"/>
+    <circle cx="123" cy="235" r="15" fill="#e8a091" opacity=".48"/><circle cx="237" cy="235" r="15" fill="#e8a091" opacity=".48"/>
+    <path d="M181 222q-12 23-1 26" fill="none" stroke="#be866f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M157 267Q180 283 203 267" fill="none" stroke="#a35d66" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+  <div class="overlay" id="overlay"><div class="result"><div>🎉 挑戰結束！</div><h2>你的植髮成果</h2><strong id="finalCount">0</strong><p id="finalText">根頭髮，恭喜完成挑戰！</p><button class="primary" id="again">再玩一次</button></div></div>
+  </div>
+  <p class="hint" id="hint">按下開始後，在頭頂的虛線範圍內快速點擊！</p>
+  <div class="controls"><button class="primary" id="start">▶ 開始挑戰</button><button class="secondary" id="reset">↻ 重置</button></div>
+</section>
+<aside class="side">
+  <span class="tag" id="engine">檢查 C++ 核心中…</span><h2>挑戰說明</h2>
+  <ol class="guide"><li>按下「開始挑戰」</li><li>在頭頂虛線區域點擊植髮</li><li>60 秒內盡量種出更多頭髮</li><li>時間到查看成果、刷新最高分</li></ol>
+  <div class="best"><small>🏆 這台裝置的最高紀錄</small><strong id="best">0 根</strong></div>
+  <h2>醫工小知識</h2><p>這是一款以毛髮研究為靈感的休閒點擊遊戲。遊戲內的植髮次數與效果並非真實醫療或毛髮再生模型。</p>
+  <p class="footer">Hair We Go! v2 · C++ / WebAssembly 專題原型<br>可在電腦和手機瀏覽器遊玩。</p>
+</aside>
+</main>
+<script src="wasm_core.js" onerror="void 0"></script>
+<script>
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const svg=$('head'), layer=$('hairLayer'), arena=$('arena');
+  // Preview logic mirrors game.cpp. A compiled WebAssembly build replaces this automatically.
+  class PreviewGame {
+    constructor(){this.hairs=[];this.left=60;this.state=0;}
+    start(){this.hairs=[];this.left=60;this.state=1;}
+    reset(){this.hairs=[];this.left=60;this.state=0;}
+    tick(dt){if(this.state!==1)return;this.left=Math.max(0,this.left-Math.max(dt,0));if(this.left===0)this.state=2;}
+    valid(x,y){return ((x-180)/92)**2+((y-112)/76)**2<=1&&y<=174;}
+    plant(x,y){if(this.state!==1||!this.valid(x,y))return 0;this.hairs.push({x,y});return 1;}
+    count(){return this.hairs.length;}
+    x(i){return this.hairs[i]?.x??-1;}
+    y(i){return this.hairs[i]?.y??-1;}
+  }
+  let logic=new PreviewGame(), wasm=false, last=0, rendered=0, finishedShown=false;
+  let best=0;try{best=Number(localStorage.getItem('hairwego_best_v2'))||0;}catch(e){}
+  $('best').textContent=best+' 根';
+  function useWasm(mod){const call=(name,ret,args)=>mod.cwrap(name,ret,args);const f={start:call('game_start',null,[]),reset:call('game_reset',null,[]),tick:call('game_tick',null,['number']),plant:call('game_plant','number',['number','number']),count:call('game_count','number',[]),left:call('game_time_left','number',[]),state:call('game_status','number',[]),x:call('game_hair_x','number',['number']),y:call('game_hair_y','number',['number'])};logic={start:f.start,reset:f.reset,tick:f.tick,plant:f.plant,count:f.count,get left(){return f.left()},get state(){return f.state()},x:f.x,y:f.y};wasm=true;$('engine').textContent='✓ 真正的 C++ / WebAssembly 核心';}
+  if(typeof createHairGameModule==='function'){
+    createHairGameModule().then(useWasm).catch(()=>{$('engine').textContent='網頁試玩模式（JavaScript）';});
+  }else $('engine').textContent='網頁試玩模式（JavaScript）';
+  function clearView(){layer.replaceChildren();rendered=0;finishedShown=false;$('overlay').classList.remove('show');}
+  function start(){logic.start();clearView();arena.classList.remove('ready');arena.classList.add('playing');$('start').textContent='重新開始';$('hint').textContent='加油！快速點擊頭頂虛線區域！';render();}
+  function reset(){logic.reset();clearView();arena.classList.remove('playing');arena.classList.add('ready');$('start').textContent='▶ 開始挑戰';$('hint').textContent='按下開始後，在頭頂的虛線範圍內快速點擊！';render();}
+  function drawHair(x,y,i){const ns='http://www.w3.org/2000/svg', p=document.createElementNS(ns,'path');const sway=Math.sin(i*11.7)*6;const len=12+(i%5)*2;p.setAttribute('d',`M${x.toFixed(2)} ${y.toFixed(2)} q${sway.toFixed(2)} -${(len*.62).toFixed(2)} ${(sway+4).toFixed(2)} -${len}`);p.setAttribute('stroke-width',String(1.7+(i%3)*.35));layer.appendChild(p);}
+  function render(){const n=logic.count();$('count').innerHTML=n+'<span> 根</span>';$('clock').innerHTML=Math.max(0,logic.left).toFixed(1)+'<span> 秒</span>';$('bar').style.width=(Math.max(0,logic.left)/60*100)+'%';for(let i=rendered;i<n;i++)drawHair(logic.x(i),logic.y(i),i);rendered=n;if(logic.state===2&&!finishedShown)finish();}
+  function finish(){finishedShown=true;arena.classList.remove('playing');$('finalCount').textContent=logic.count()+' 根';let message='恭喜完成 60 秒挑戰！';if(logic.count()>best){best=logic.count();message='🎉 新紀錄！你是植髮高手！';$('best').textContent=best+' 根';try{localStorage.setItem('hairwego_best_v2',String(best));}catch(e){}}$('finalText').textContent=message;$('overlay').classList.add('show');$('hint').textContent='挑戰結束，可以再玩一次！';}
+  function click(e){if(logic.state!==1)return;e.preventDefault();const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const ctm=svg.getScreenCTM();if(!ctm)return;const p=pt.matrixTransform(ctm.inverse());if(logic.plant(p.x,p.y)){render();const pop=document.createElement('div');pop.className='pop';pop.textContent='+1';const r=arena.getBoundingClientRect();pop.style.left=e.clientX-r.left+'px';pop.style.top=e.clientY-r.top+'px';arena.appendChild(pop);setTimeout(()=>pop.remove(),550);}}
+  svg.addEventListener('pointerdown',click);$('start').addEventListener('click',start);$('again').addEventListener('click',start);$('reset').addEventListener('click',reset);
+  function frame(t){if(last)logic.tick((t-last)/1000);last=t;render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
