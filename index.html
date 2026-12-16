@@ -2,73 +2,728 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <title>Hair We Go! v8 HD — 十根一植挑戰</title>
+
 <style>
-  :root{color-scheme:dark;--bg:#101216;--ink:#faf7f3;--muted:#b1a4a8;--gold:#ffd987}
-  *{box-sizing:border-box}html,body{margin:0;min-height:100%}
-  body{background:radial-gradient(ellipse at top,#32262c 0%,#121218 56%,#090a0f 100%);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;min-height:100dvh;display:flex;justify-content:center;padding:18px 10px 30px}
-  .app{width:min(640px,100%);display:flex;flex-direction:column;gap:12px}
-  .heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 4px 1px}
-  h1{font-size:clamp(26px,7vw,43px);letter-spacing:-1.5px;line-height:1;margin:0;font-weight:950;white-space:nowrap}
-  #clock{font-size:clamp(17px,4vw,26px);font-weight:850;font-variant-numeric:tabular-nums;color:#ffe5b3;white-space:nowrap}
-  .hud{display:flex;justify-content:center;align-items:baseline;gap:12px}
-  #count{font-size:clamp(53px,12vw,87px);line-height:1;font-weight:1000;letter-spacing:-3px;color:var(--gold);font-variant-numeric:tabular-nums}
-  .suffix{font-size:15px;font-weight:800;color:var(--muted)}
-  .meter{width:100%;height:6px;border-radius:30px;background:#39343b;overflow:hidden}
-  #timeBar{width:100%;height:100%;background:linear-gradient(90deg,#ffae6a,#ffe29b);transition:width .12s linear}
-  .arena{position:relative;background:#e90514;border:1px solid #792b34;border-radius:17px;overflow:hidden;box-shadow:0 28px 64px #0009}
-  .arena svg{width:100%;height:auto;display:block;image-rendering:auto;image-rendering:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-  .arena.playing svg{cursor:crosshair}
-  .arena.low-speed{box-shadow:0 0 0 3px #fd7068a6,0 28px 64px #0009}
-  .arena svg image,.arena svg g{pointer-events:none}
-  .pop{position:absolute;pointer-events:none;color:#fff6d7;font-size:23px;font-weight:950;text-shadow:0 2px 5px #6a1c16;animation:rise .48s ease-out forwards}
-  @keyframes rise{to{opacity:0;transform:translateY(-30px)}}
-  .toast{position:absolute;left:50%;top:13%;transform:translate(-50%,-12px);background:#1e1824eb;border:1px solid #ffd38c;color:#ffe5ba;border-radius:30px;padding:9px 15px;font-size:16px;font-weight:900;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .16s,transform .16s;z-index:4}
-  .toast.show{opacity:1;transform:translate(-50%,0)}
-  .controls{display:flex;gap:10px}
-  button{border:0;border-radius:14px;padding:14px 18px;font-size:17px;font-weight:900;cursor:pointer;touch-action:manipulation;font-family:inherit}
-  button:active{transform:scale(.97)}button:disabled{opacity:.55}
-  .primary{background:var(--gold);color:#271a1b;flex:1}.secondary{background:#3a363e;color:#fcf6ec}
-  .status{text-align:center;font-size:11px;color:#9e969e}
-  .overlay{position:absolute;inset:0;background:#0d1016d7;display:none;justify-content:center;align-items:center;padding:16px;z-index:6}
-  .overlay.show{display:flex}
-  .result{width:min(350px,100%);padding:18px;background:#28252e;border:1px solid #e5b76a;border-radius:24px;text-align:center;box-shadow:0 12px 45px #000a;max-height:100%;overflow:auto}
-  .result img{display:block;width:100%;max-height:190px;object-fit:contain;border-radius:13px;background:#211e24}
-  .result h2{font-size:20px;margin:10px 0 5px}
-  .result strong{display:block;color:var(--gold);font-size:clamp(38px,8vw,60px);font-variant-numeric:tabular-nums;line-height:1.16}
-  .result small{display:block;color:#c9c2c3;margin:6px 0 11px;font-size:12px;line-height:1.6}
-  .result button{width:100%}
-  @media(max-width:540px){body{padding:11px 8px 18px}.app{gap:9px}.arena{border-radius:12px}.result{padding:12px}.result img{max-height:125px}.result h2{font-size:17px}.result strong{font-size:38px}.result small{margin:4px 0 7px}.result button{padding:11px}.controls button{font-size:15px}}
-  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+  :root {
+    color-scheme: dark;
+    --bg: #101216;
+    --ink: #faf7f3;
+    --muted: #b1a4a8;
+    --gold: #ffd987;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+  }
+
+  body {
+    background: radial-gradient(
+      ellipse at top,
+      #32262c 0%,
+      #121218 56%,
+      #090a0f 100%
+    );
+
+    color: var(--ink);
+    font-family: system-ui, -apple-system,
+                 "Noto Sans TC", sans-serif;
+
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: 18px 10px 30px;
+  }
+
+  .app {
+    width: min(640px, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 4px 1px;
+  }
+
+  h1 {
+    font-size: clamp(26px, 7vw, 43px);
+    letter-spacing: -1.5px;
+    line-height: 1;
+    margin: 0;
+    font-weight: 950;
+    white-space: nowrap;
+  }
+
+  #clock {
+    font-size: clamp(17px, 4vw, 26px);
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+    color: #ffe5b3;
+    white-space: nowrap;
+  }
+
+  .hud {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  #count {
+    font-size: clamp(53px, 12vw, 87px);
+    line-height: 1;
+    font-weight: 1000;
+    letter-spacing: -3px;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .suffix {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  .meter {
+    width: 100%;
+    height: 6px;
+    border-radius: 30px;
+    background: #39343b;
+    overflow: hidden;
+  }
+
+  #timeBar {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      #ffae6a,
+      #ffe29b
+    );
+    transition: width .12s linear;
+  }
+
+  /* =========================
+     遊戲人物畫面
+     ========================= */
+
+  .arena {
+    position: relative;
+    background: #e90514;
+    border: 1px solid #792b34;
+    border-radius: 17px;
+    overflow: hidden;
+    box-shadow: 0 28px 64px #0009;
+  }
+
+  .arena svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: auto;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .arena.playing svg {
+    cursor: crosshair;
+  }
+
+  .arena svg image,
+  .arena svg g {
+    pointer-events: none;
+  }
+
+  /* =========================
+     植髮動畫
+     ========================= */
+
+  .pop {
+    position: absolute;
+    pointer-events: none;
+    color: #fff6d7;
+    font-size: 23px;
+    font-weight: 950;
+    text-shadow: 0 2px 5px #6a1c16;
+    animation: rise .48s ease-out forwards;
+  }
+
+  @keyframes rise {
+    to {
+      opacity: 0;
+      transform: translateY(-30px);
+    }
+  }
+
+  /* =========================
+     掉髮提示
+     ========================= */
+
+  .toast {
+    position: absolute;
+    left: 50%;
+    top: 13%;
+    transform: translate(-50%, -12px);
+    background: #1e1824eb;
+    border: 1px solid #ffd38c;
+    color: #ffe5ba;
+    border-radius: 30px;
+    padding: 9px 15px;
+    font-size: 16px;
+    font-weight: 900;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .16s, transform .16s;
+    z-index: 4;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* =========================
+     按鈕
+     ========================= */
+
+  .controls {
+    display: flex;
+    gap: 10px;
+  }
+
+  button {
+    border: 0;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    touch-action: manipulation;
+    font-family: inherit;
+  }
+
+  button:active {
+    transform: scale(.97);
+  }
+
+  button:disabled {
+    opacity: .55;
+  }
+
+  .primary {
+    background: var(--gold);
+    color: #271a1b;
+    flex: 1;
+  }
+
+  .secondary {
+    background: #3a363e;
+    color: #fcf6ec;
+  }
+
+  .status {
+    text-align: center;
+    font-size: 11px;
+    color: #9e969e;
+  }
+
+  /* =========================
+     新增：遊戲開始說明視窗
+     ========================= */
+
+  .intro {
+    position: absolute;
+    inset: 0;
+    background: rgba(13, 16, 22, 0.72);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 5;
+  }
+
+  .guide {
+    width: min(420px, 100%);
+    max-height: 100%;
+    overflow: auto;
+    background: #28252ef5;
+    border: 1px solid #e5b76a;
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 12px 45px #000a;
+  }
+
+  .guide h2 {
+    color: var(--gold);
+    font-size: 28px;
+    font-weight: 950;
+    margin: 0 0 8px;
+  }
+
+  .guide h3 {
+    margin: 8px 0 15px;
+    font-size: 18px;
+    color: #ffffff;
+  }
+
+  .guide p {
+    font-size: 15px;
+    color: #e5dfe1;
+    line-height: 1.7;
+    margin: 10px 0;
+  }
+
+  .highlight {
+    color: var(--gold);
+    font-weight: 900;
+  }
+
+  .ruleTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .ruleTable th {
+    background: #3b3540;
+    color: var(--gold);
+    padding: 10px 6px;
+    font-weight: 850;
+  }
+
+  .ruleTable td {
+    padding: 11px 5px;
+    border-bottom: 1px solid #ffffff20;
+  }
+
+  .safe {
+    color: #8fe3a0;
+    font-weight: 800;
+  }
+
+  .normal {
+    color: #ffe29b;
+    font-weight: 800;
+  }
+
+  .hard {
+    color: #ffad68;
+    font-weight: 800;
+  }
+
+  .extreme {
+    color: #ff7979;
+    font-weight: 900;
+  }
+
+  .guideNote {
+    font-size: 13px;
+    color: #c9c2c3;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  .challenge {
+    color: var(--gold);
+    font-size: 16px;
+    font-weight: 900;
+    margin-top: 18px;
+  }
+
+  /* 遊戲開始後隱藏說明 */
+
+  .arena.playing .intro {
+    display: none;
+  }
+
+  /* 遊戲結束後隱藏說明 */
+
+  #overlay.show ~ .intro {
+    display: none;
+  }
+
+  /* =========================
+     遊戲結算視窗
+     ========================= */
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: #0d1016d7;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 6;
+  }
+
+  .overlay.show {
+    display: flex;
+  }
+
+  .result {
+    width: min(350px, 100%);
+    padding: 18px;
+    background: #28252e;
+    border: 1px solid #e5b76a;
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 12px 45px #000a;
+    max-height: 100%;
+    overflow: auto;
+  }
+
+  .result img {
+    display: block;
+    width: 100%;
+    max-height: 190px;
+    object-fit: contain;
+    border-radius: 13px;
+    background: #211e24;
+  }
+
+  .result h2 {
+    font-size: 20px;
+    margin: 10px 0 5px;
+  }
+
+  .result strong {
+    display: block;
+    color: var(--gold);
+    font-size: clamp(38px, 8vw, 60px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.16;
+  }
+
+  .result small {
+    display: block;
+    color: #c9c2c3;
+    margin: 6px 0 11px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .result button {
+    width: 100%;
+  }
+
+  /* =========================
+     手機版畫面
+     ========================= */
+
+  @media (max-width: 540px) {
+
+    body {
+      padding: 11px 8px 18px;
+    }
+
+    .app {
+      gap: 9px;
+    }
+
+    .arena {
+      border-radius: 12px;
+    }
+
+    .intro {
+      padding: 10px;
+    }
+
+    .guide {
+      padding: 14px;
+      border-radius: 18px;
+    }
+
+    .guide h2 {
+      font-size: 22px;
+    }
+
+    .guide h3 {
+      font-size: 15px;
+    }
+
+    .guide p {
+      font-size: 13px;
+      margin: 6px 0;
+    }
+
+    .ruleTable {
+      font-size: 12px;
+      margin: 10px 0;
+    }
+
+    .ruleTable th,
+    .ruleTable td {
+      padding: 7px 3px;
+    }
+
+    .guideNote {
+      font-size: 12px;
+    }
+
+    .challenge {
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .result {
+      padding: 12px;
+    }
+
+    .result img {
+      max-height: 125px;
+    }
+
+    .result h2 {
+      font-size: 17px;
+    }
+
+    .result strong {
+      font-size: 38px;
+    }
+
+    .result small {
+      margin: 4px 0 7px;
+    }
+
+    .result button {
+      padding: 11px;
+    }
+
+    .controls button {
+      font-size: 15px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *:before, *:after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
 </style>
 </head>
+
 <body>
+
 <main class="app">
-  <header class="heading"><h1>HAIR WE GO!</h1><div id="clock">60.0 秒</div></header>
-  <div class="hud"><strong id="count">0</strong><span class="suffix">根</span></div>
-  <div class="meter"><div id="timeBar"></div></div>
-  <div class="arena" id="arena">
-    <svg id="head" viewBox="140 215 710 790" role="img" aria-label="點擊人物頭皮植入十根頭髮">
-      <image id="stageBase" href="assets/stage_0000.webp?v=8hd?v=8hd" x="0" y="0" width="1012" height="1107" preserveAspectRatio="none"/>
-      <image id="stageBlend" href="assets/stage_0010.webp?v=8hd" x="0" y="0" width="1012" height="1107" preserveAspectRatio="none" opacity="0"/>
-      <g id="sparkLayer"></g>
-    </svg>
-    <div class="toast" id="toast" aria-live="polite"></div>
-    <div class="overlay" id="overlay">
-      <div class="result">
-        <img src="assets/result_mob.webp" alt="遊戲結束的動畫人物圖片">
-        <h2>60 秒挑戰完成！</h2>
-        <strong id="finalCount">0 根</strong>
-        <small id="finalDetails">累計植入 0 根・掉落 0 根</small>
-        <button id="again" class="primary">再玩一次</button>
-      </div>
-    </div>
+
+  <!-- 遊戲標題與倒數計時 -->
+
+  <header class="heading">
+    <h1>HAIR WE GO!</h1>
+    <div id="clock">60.0 秒</div>
+  </header>
+
+  <!-- 目前頭髮數量 -->
+
+  <div class="hud">
+    <strong id="count">0</strong>
+    <span class="suffix">根</span>
   </div>
-  <div class="controls"><button class="primary" id="start">▶ 開始挑戰</button><button class="secondary" id="reset">重置</button></div>
-  <div class="status" id="engine">檢查 C++ 核心中…</div>
+
+  <!-- 剩餘時間進度條 -->
+
+  <div class="meter">
+    <div id="timeBar"></div>
+  </div>
+
+  <!-- 遊戲主要畫面 -->
+
+  <div class="arena" id="arena">
+
+    <!-- 保留原本的人物圖片 -->
+
+    <svg id="head"
+         viewBox="140 215 710 790"
+         role="img"
+         aria-label="點擊人物頭皮植入十根頭髮">
+
+      <image id="stageBase"
+             href="assets/stage_0000.webp?v=8hd"
+             x="0"
+             y="0"
+             width="1012"
+             height="1107"
+             preserveAspectRatio="none"/>
+
+      <image id="stageBlend"
+             href="assets/stage_0010.webp?v=8hd"
+             x="0"
+             y="0"
+             width="1012"
+             height="1107"
+             preserveAspectRatio="none"
+             opacity="0"/>
+
+      <g id="sparkLayer"></g>
+
+    </svg>
+
+    <!-- 掉髮提示 -->
+
+    <div class="toast"
+         id="toast"
+         aria-live="polite">
+    </div>
+
+    <!-- 遊戲結算畫面 -->
+
+    <div class="overlay" id="overlay">
+
+      <div class="result">
+
+        <img src="assets/result_mob.webp"
+             alt="遊戲結束的動畫人物圖片">
+
+        <h2>60 秒挑戰完成！</h2>
+
+        <strong id="finalCount">0 根</strong>
+
+        <small id="finalDetails">
+          累計植入 0 根・掉落 0 根
+        </small>
+
+        <button id="again" class="primary">
+          再玩一次
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- =========================
+         新增：遊戲開始說明
+         ========================= -->
+
+    <div class="intro">
+
+      <div class="guide">
+
+        <h2>HOW TO PLAY</h2>
+
+        <h3>60 秒，你能拯救他的髮際線嗎？</h3>
+
+        <p>
+          在
+          <span class="highlight">60 秒</span>
+          內盡可能點擊人物的頭皮！
+          <br>
+          每次有效點擊可以植入
+          <span class="highlight">10 根頭髮</span>。
+        </p>
+
+        <p>
+          小心！隨著時間經過，
+          <br>
+          你的植髮速度也必須越來越快！
+        </p>
+
+        <table class="ruleTable">
+
+          <thead>
+            <tr>
+              <th>倒數時間</th>
+              <th>每秒最低點擊</th>
+              <th>未達標懲罰</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr class="safe">
+              <td>60～40 秒</td>
+              <td>不限</td>
+              <td>安全期</td>
+            </tr>
+
+            <tr class="normal">
+              <td>40～20 秒</td>
+              <td>4 次</td>
+              <td>−30 根</td>
+            </tr>
+
+            <tr class="hard">
+              <td>20～10 秒</td>
+              <td>5 次</td>
+              <td>−30 根</td>
+            </tr>
+
+            <tr class="extreme">
+              <td>最後 10 秒</td>
+              <td>7 次</td>
+              <td>−50 根</td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+        <div class="guideNote">
+          ・只有點擊頭皮才算有效。<br>
+          ・每秒獨立計算點擊次數。<br>
+          ・頭髮不足時，最多掉至 0 根。<br>
+          ・最終留下的頭髮數量就是你的分數。
+        </div>
+
+        <div class="challenge">
+          🐆 你的手速能超越獵豹嗎？
+        </div>
+
+        <p>
+          挑戰結束後，揭曉你的動物手速等級！
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- 遊戲控制按鈕 -->
+
+  <div class="controls">
+
+    <button class="primary" id="start">
+      ▶ 開始挑戰
+    </button>
+
+    <button class="secondary" id="reset">
+      重置
+    </button>
+
+  </div>
+
+  <!-- C++ 核心狀態 -->
+
+  <div class="status" id="engine">
+    檢查 C++ 核心中…
+  </div>
+
 </main>
+
+<!-- 載入 WebAssembly 和 JavaScript -->
+
 <script src="wasm_core.js" onerror="void 0"></script>
 <script src="main.js?v=8hd"></script>
+
 </body>
 </html>
