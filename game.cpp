@@ -3,8 +3,8 @@
 #include <vector>
 using namespace std;
 
-// Hair We Go! v3 — the game rules live in C++, not in the webpage.
-// Positions use the SVG's fixed viewBox: 360 x 390.
+// Hair We Go! v5.1 — faster, escalating speed penalties; no density penalty.
+// Positions use the original supplied image coordinate system (1012 x 1107).
 struct Hair {
     int id;
     double x;
@@ -33,12 +33,15 @@ private:
     int revision = 0;                // Changes whenever displayed hairs change.
     int plantedTotal = 0;
     int droppedTotal = 0;
-    int densityPenalties = 0;
     int speedPenalties = 0;
     int eventSerial = 0;
-    int lastEventType = 0;           // 1: slow; 2: too dense
+    int lastEventType = 0;           // 1: slow (density penalty was removed)
     int lastEventLoss = 0;
     int phase = 0;
+
+    static constexpr double LOSS_INTERVAL = 1.2; // Faster: once every 1.2 slow seconds.
+    static constexpr double INITIAL_GRACE = 3.0; // Initial free seconds.
+    static constexpr double PHASE_GRACE = 1.0;   // Grace after difficulty change.
 
     static int phaseFor(double secondsLeft) {
         if (secondsLeft > 45.0000001) return 0;
@@ -74,12 +77,13 @@ private:
         lastEventType = type;
         lastEventLoss = removed;
         if (type == 1) ++speedPenalties;
-        if (type == 2) ++densityPenalties;
     }
 
     void slowPenalty() {
         int removed = 0;
-        for (int i = 0; i < 3 && !hairs.empty(); ++i) {
+        // Lose more hairs in later phases (5 / 6 / 7 / 8).
+        const int lossAmount = 5 + phase;
+        for (int i = 0; i < lossAmount && !hairs.empty(); ++i) {
             // Deterministic pseudo-random placement selection.
             int index = (droppedTotal * 17 + static_cast<int>(hairs.size()) * 5)
                         % static_cast<int>(hairs.size());
@@ -89,27 +93,6 @@ private:
         recordPenalty(1, removed);
     }
 
-    void densityPenalty(double x, double y) {
-        const double radiusSquared = 20.0 * 20.0;
-        vector<int> near;
-        for (int i = 0; i < static_cast<int>(hairs.size()); ++i) {
-            double dx = hairs[i].x - x;
-            double dy = hairs[i].y - y;
-            if (dx * dx + dy * dy <= radiusSquared) near.push_back(i);
-        }
-        if (near.size() <= 6) return;
-
-        // Alternate between losing two and three hairs.
-        int targetLoss = 2 + (densityPenalties % 2);
-        int removed = 0;
-        // Delete in descending index order so the indices stay valid.
-        for (int i = static_cast<int>(near.size()) - 1;
-             i >= 0 && removed < targetLoss; --i) {
-            removeHairAt(near[i]);
-            ++removed;
-        }
-        recordPenalty(2, removed);
-    }
 
 public:
     void reset() {
@@ -125,7 +108,6 @@ public:
         nextId = 1;
         plantedTotal = 0;
         droppedTotal = 0;
-        densityPenalties = 0;
         speedPenalties = 0;
         eventSerial = 0;
         lastEventType = 0;
@@ -161,7 +143,7 @@ public:
             if (newPhase != phase) {
                 phase = newPhase;
                 phaseStartedAt = elapsed;
-                slowSeconds = 0.0;   // Two seconds to adapt to new difficulty.
+                slowSeconds = 0.0;   // New phase grants PHASE_GRACE seconds.
             }
 
             if (inGracePeriod()) {
@@ -171,8 +153,8 @@ public:
 
             if (recentClicks() < requiredClicks()) {
                 slowSeconds += step;
-                if (slowSeconds >= 1.9999999) {
-                    slowSeconds -= 2.0;
+                if (slowSeconds >= LOSS_INTERVAL - 0.0000001) {
+                    slowSeconds -= LOSS_INTERVAL;
                     slowPenalty();
                 }
             } else {
@@ -182,9 +164,49 @@ public:
     }
 
     bool inScalp(double x, double y) const {
-        double dx = (x - 180.0) / 92.0;
-        double dy = (y - 112.0) / 76.0;
-        return dx * dx + dy * dy <= 1.0 && y <= 174.0;
+        // The scalp is a polygon following Saitama's head contour.
+        // Image coordinates match assets/saitama.webp (1012 x 1107).
+        if (!std::isfinite(x) || !std::isfinite(y)) return false;
+        constexpr double polygon[][2] = {
+            {222.0, 427.0},
+            {226.0, 384.0},
+            {241.0, 359.0},
+            {268.0, 334.0},
+            {294.0, 314.0},
+            {331.0, 295.0},
+            {368.0, 283.0},
+            {407.0, 278.0},
+            {450.0, 287.0},
+            {484.0, 305.0},
+            {517.0, 328.0},
+            {545.0, 360.0},
+            {566.0, 394.0},
+            {577.0, 435.0},
+            {576.0, 459.0},
+            {562.0, 470.0},
+            {538.0, 467.0},
+            {505.0, 454.0},
+            {468.0, 434.0},
+            {431.0, 426.0},
+            {400.0, 429.0},
+            {360.0, 440.0},
+            {327.0, 460.0},
+            {291.0, 477.0},
+            {251.0, 482.0},
+            {224.0, 472.0}
+        };
+        constexpr int n = sizeof(polygon) / sizeof(polygon[0]);
+        bool inside = false;
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            const double xi = polygon[i][0], yi = polygon[i][1];
+            const double xj = polygon[j][0], yj = polygon[j][1];
+            // Ray casting: toggle when horizontal ray crosses an edge.
+            if ((yi > y) != (yj > y) &&
+                x < (xj - xi) * (y - yi) / (yj - yi) + xi) {
+                inside = !inside;
+            }
+        }
+        return inside;
     }
 
     bool plant(double x, double y) {
@@ -193,12 +215,12 @@ public:
         clickTimes.push_back(elapsed);
         ++plantedTotal;
         ++revision;
-        densityPenalty(x, y);         // Repeatedly planting at the same spot hurts.
+        // No penalty for repeatedly planting the same location.
         return true;
     }
 
     bool inGracePeriod() const {
-        return elapsed < 4.0 || elapsed - phaseStartedAt < 2.0;
+        return elapsed < INITIAL_GRACE || elapsed - phaseStartedAt < PHASE_GRACE;
     }
     bool slowWarning() const {
         return running && !inGracePeriod() && recentClicks() < requiredClicks();
@@ -206,7 +228,7 @@ public:
     int recentClicks() const { return static_cast<int>(clickTimes.size()); }
     int requiredClicks() const { return goalFor(phase); }
     int currentPhase() const { return phase; }
-    double slowProgress() const { return min(1.0, slowSeconds / 2.0); }
+    double slowProgress() const { return min(1.0, slowSeconds / LOSS_INTERVAL); }
     double timeLeft() const { return remaining; }
     int status() const { return finished ? 2 : running ? 1 : 0; }
     int count() const { return static_cast<int>(hairs.size()); }
