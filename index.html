@@ -3,66 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hair We Go! — 60 秒植髮挑戰</title>
+<title>Hair We Go! v8 HD — 十根一植挑戰</title>
 <style>
-  :root{color-scheme:dark;--bg:#101116;--ink:#f9f3ec;--muted:#b2aeb3;--accent:#ffd57d}
-  *{box-sizing:border-box}
-  html,body{margin:0;min-height:100%;}
-  body{background:radial-gradient(circle at 50% -15%,#2c2730 0,transparent 52%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;display:flex;justify-content:center;min-height:100dvh;padding:20px 16px 35px}
-  .app{width:min(610px,100%);display:flex;flex-direction:column;align-items:center;gap:13px}
-  .heading{width:100%;display:flex;align-items:end;justify-content:space-between;gap:12px;padding:3px 2px 0}
-  h1{font-size:clamp(26px,5.4vw,38px);letter-spacing:-1.6px;line-height:1.05;margin:0;font-weight:1000;white-space:nowrap}
-  .clock{color:#ddd1d1;font-size:14px;font-variant-numeric:tabular-nums;padding-bottom:4px;font-weight:750}
-  .hud{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 3px}
-  .counter{display:flex;gap:12px;align-items:baseline}
-  .counter label{font-size:14px;color:#d6c9c9;font-weight:700}
-  #count{color:var(--accent);font-size:clamp(39px,7vw,62px);font-weight:1000;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
-  .unit{font-size:14px;color:#cfc2c1;font-weight:700}
-  .meter{height:5px;background:#34343a;overflow:hidden;border-radius:20px;width:100%}
-  #timeBar{width:100%;height:100%;background:var(--accent);transition:width .15s linear}
-  .arena{position:relative;width:100%;border-radius:19px;overflow:hidden;background:#e90013;border:1px solid #9d303a;box-shadow:0 22px 55px #0006;touch-action:manipulation}
-  .arena svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  :root{color-scheme:dark;--bg:#101216;--ink:#faf7f3;--muted:#b1a4a8;--gold:#ffd987}
+  *{box-sizing:border-box}html,body{margin:0;min-height:100%}
+  body{background:radial-gradient(ellipse at top,#32262c 0%,#121218 56%,#090a0f 100%);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;min-height:100dvh;display:flex;justify-content:center;padding:18px 10px 30px}
+  .app{width:min(640px,100%);display:flex;flex-direction:column;gap:12px}
+  .heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 4px 1px}
+  h1{font-size:clamp(26px,7vw,43px);letter-spacing:-1.5px;line-height:1;margin:0;font-weight:950;white-space:nowrap}
+  #clock{font-size:clamp(17px,4vw,26px);font-weight:850;font-variant-numeric:tabular-nums;color:#ffe5b3;white-space:nowrap}
+  .hud{display:flex;justify-content:center;align-items:baseline;gap:12px}
+  #count{font-size:clamp(53px,12vw,87px);line-height:1;font-weight:1000;letter-spacing:-3px;color:var(--gold);font-variant-numeric:tabular-nums}
+  .suffix{font-size:15px;font-weight:800;color:var(--muted)}
+  .meter{width:100%;height:6px;border-radius:30px;background:#39343b;overflow:hidden}
+  #timeBar{width:100%;height:100%;background:linear-gradient(90deg,#ffae6a,#ffe29b);transition:width .12s linear}
+  .arena{position:relative;background:#e90514;border:1px solid #792b34;border-radius:17px;overflow:hidden;box-shadow:0 28px 64px #0009}
+  .arena svg{width:100%;height:auto;display:block;image-rendering:auto;image-rendering:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
   .arena.playing svg{cursor:crosshair}
-  .arena.low-speed{box-shadow:0 0 0 3px #ff7460,0 22px 50px #0007}
-  .arena.critical{border-color:#ffe39e;box-shadow:0 0 0 3px #ffd57d88,0 22px 50px #0008}
-  #hairLayer path,#fallLayer path{fill:none;stroke-linecap:round;pointer-events:none}
-  .toast{position:absolute;top:12%;left:50%;transform:translate(-50%,-10px);padding:10px 15px;border-radius:24px;background:#242027eb;border:1px solid #ffd57d;color:#ffdd99;white-space:nowrap;font-size:13px;font-weight:900;pointer-events:none;opacity:0;transition:opacity .15s,transform .15s;z-index:5}
+  .arena.low-speed{box-shadow:0 0 0 3px #fd7068a6,0 28px 64px #0009}
+  .arena svg image,.arena svg g{pointer-events:none}
+  .pop{position:absolute;pointer-events:none;color:#fff6d7;font-size:23px;font-weight:950;text-shadow:0 2px 5px #6a1c16;animation:rise .48s ease-out forwards}
+  @keyframes rise{to{opacity:0;transform:translateY(-30px)}}
+  .toast{position:absolute;left:50%;top:13%;transform:translate(-50%,-12px);background:#1e1824eb;border:1px solid #ffd38c;color:#ffe5ba;border-radius:30px;padding:9px 15px;font-size:16px;font-weight:900;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .16s,transform .16s;z-index:4}
   .toast.show{opacity:1;transform:translate(-50%,0)}
-  .pop{position:absolute;pointer-events:none;font-weight:900;font-size:18px;color:#fff7cf;text-shadow:0 1px 5px #542323;animation:rise .55s ease-out forwards}
-  @keyframes rise{to{opacity:0;transform:translateY(-26px)}}
-  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#100e14c9;z-index:10;padding:22px}
+  .controls{display:flex;gap:10px}
+  button{border:0;border-radius:14px;padding:14px 18px;font-size:17px;font-weight:900;cursor:pointer;touch-action:manipulation;font-family:inherit}
+  button:active{transform:scale(.97)}button:disabled{opacity:.55}
+  .primary{background:var(--gold);color:#271a1b;flex:1}.secondary{background:#3a363e;color:#fcf6ec}
+  .status{text-align:center;font-size:11px;color:#9e969e}
+  .overlay{position:absolute;inset:0;background:#0d1016d7;display:none;justify-content:center;align-items:center;padding:16px;z-index:6}
   .overlay.show{display:flex}
-  .result{background:#252128;border:1px solid #e7ba6b;color:#fff;border-radius:24px;width:min(300px,100%);padding:23px;text-align:center;box-shadow:0 15px 40px #0008}
-  .result h2{font-size:22px;margin:0 0 9px}.result strong{display:block;font-size:64px;color:var(--accent);font-variant-numeric:tabular-nums}
-  .controls{width:100%;display:flex;gap:12px;align-items:center}
-  button{font:inherit;font-size:16px;font-weight:900;border:0;border-radius:14px;padding:14px 20px;cursor:pointer;touch-action:manipulation;transition:transform .12s,filter .12s}
-  button:active{transform:scale(.97)}button:disabled{opacity:.48;cursor:not-allowed}
-  .primary{background:var(--accent);color:#27202a;flex:1}.secondary{background:#35353d;color:#f3ebeb}
-  .status{font-size:10px;color:#938f96;text-align:center;letter-spacing:.3px}
-  @media(max-width:560px){body{padding:12px 9px 24px}.app{gap:11px}h1{font-size:30px}.clock{font-size:13px}.counter label,.unit{font-size:12px}.arena{border-radius:12px}button{padding:13px 12px;font-size:14px}.result strong{font-size:52px}}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .result{width:min(350px,100%);padding:18px;background:#28252e;border:1px solid #e5b76a;border-radius:24px;text-align:center;box-shadow:0 12px 45px #000a;max-height:100%;overflow:auto}
+  .result img{display:block;width:100%;max-height:190px;object-fit:contain;border-radius:13px;background:#211e24}
+  .result h2{font-size:20px;margin:10px 0 5px}
+  .result strong{display:block;color:var(--gold);font-size:clamp(38px,8vw,60px);font-variant-numeric:tabular-nums;line-height:1.16}
+  .result small{display:block;color:#c9c2c3;margin:6px 0 11px;font-size:12px;line-height:1.6}
+  .result button{width:100%}
+  @media(max-width:540px){body{padding:11px 8px 18px}.app{gap:9px}.arena{border-radius:12px}.result{padding:12px}.result img{max-height:125px}.result h2{font-size:17px}.result strong{font-size:38px}.result small{margin:4px 0 7px}.result button{padding:11px}.controls button{font-size:15px}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main class="app">
-  <header class="heading"><h1>HAIR WE GO!</h1><div class="clock" id="clock">60.0 秒</div></header>
-  <div class="hud"><div class="counter"><label for="count">植髮數量</label><strong id="count">0</strong><span class="unit">根</span></div></div>
+  <header class="heading"><h1>HAIR WE GO!</h1><div id="clock">60.0 秒</div></header>
+  <div class="hud"><strong id="count">0</strong><span class="suffix">根</span></div>
   <div class="meter"><div id="timeBar"></div></div>
   <div class="arena" id="arena">
-    <svg id="head" viewBox="140 215 710 790" aria-label="點擊角色的頭皮種植頭髮" role="img">
-      <image href="assets/saitama.webp" x="0" y="0" width="1012" height="1107" preserveAspectRatio="none" pointer-events="none"/>
-      <g id="hairLayer" pointer-events="none"></g>
-      <g id="fallLayer" pointer-events="none"></g>
+    <svg id="head" viewBox="140 215 710 790" role="img" aria-label="點擊人物頭皮植入十根頭髮">
+      <image id="stageBase" href="assets/stage_0000.webp?v=8hd?v=8hd" x="0" y="0" width="1012" height="1107" preserveAspectRatio="none"/>
+      <image id="stageBlend" href="assets/stage_0010.webp?v=8hd" x="0" y="0" width="1012" height="1107" preserveAspectRatio="none" opacity="0"/>
+      <g id="sparkLayer"></g>
     </svg>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="toast" id="toast" aria-live="polite"></div>
     <div class="overlay" id="overlay">
-      <div class="result"><h2>挑戰結束！</h2><strong id="finalCount">0</strong><button class="primary" id="again">再玩一次</button></div>
+      <div class="result">
+        <img src="assets/result_mob.webp" alt="遊戲結束的動畫人物圖片">
+        <h2>60 秒挑戰完成！</h2>
+        <strong id="finalCount">0 根</strong>
+        <small id="finalDetails">累計植入 0 根・掉落 0 根</small>
+        <button id="again" class="primary">再玩一次</button>
+      </div>
     </div>
   </div>
   <div class="controls"><button class="primary" id="start">▶ 開始挑戰</button><button class="secondary" id="reset">重置</button></div>
   <div class="status" id="engine">檢查 C++ 核心中…</div>
 </main>
 <script src="wasm_core.js" onerror="void 0"></script>
-<script src="main.js"></script>
+<script src="main.js?v=8hd"></script>
 </body>
 </html>
