@@ -53,17 +53,7 @@ class HairGame {
         ++eventSerial;
         ++revision;
     }
-public:
-    void reset() {
-        hairs.clear();
-        dropped.clear();
-        elapsed = 0;
-        second = clicks = totalClicks = droppedTotal = 0;
-        eventSerial = lastLoss = 0;
-        running = false;
-        rngState = 0x6D2B79F5u;
-        ++revision;
-    }
+
     void start() { reset(); running = true; }
     void tick(double dt) {
         if (!running || !std::isfinite(dt) || dt <= 0) return;
