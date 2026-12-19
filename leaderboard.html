@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hair We Go! 線上排行榜</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; background: #101216; color: #faf7f3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(ellipse at top, #32262c 0%, #121218 56%, #090a0f 100%); }
+    header { max-width: 660px; margin: auto; padding: 18px 16px 0; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+    header strong { color: #ffd987; font-size: 15px; }
+    header a { color: #e6d7ba; font-size: 13px; }
+    main { max-width: 660px; margin: auto; }
+    iframe { display: block; width: 100%; min-height: 600px; height: 900px; border: 0; }
+    #status { margin: 12px 16px; color: #e6d7ba; font-size: 14px; line-height: 1.6; }
+    #status.error { padding: 12px; border: 1px solid #d78c79; border-radius: 10px; background: #3d2528; color: #fff1e8; }
+    #status:empty { display: none; }
+  </style>
+</head>
+<body>
+  <header><strong>🏆 HAIR WE GO! 排行榜版</strong><a href="./index.html">開啟原始遊戲</a></header>
+  <main>
+    <p id="status" role="status" aria-live="polite">正在載入遊戲與排行榜…</p>
+    <iframe id="game" src="./index.html" title="Hair We Go! 遊戲和排行榜"></iframe>
+  </main>
+  <script>
+  (() => {
+    'use strict';
+    const frame = document.getElementById('game');
+    const status = document.getElementById('status');
+    let timeout;
+    let resizeObserver;
+    let scheduled = false;
+
+    function reportError(text) {
+      clearTimeout(timeout);
+      status.className = 'error';
+      status.textContent = text;
+    }
+
+    // 此入口與原遊戲及排行榜腳本須放在相同目錄，以 HTTP(S) 同源載入。
+    if (!['http:', 'https:'].includes(location.protocol)) {
+      reportError('請透過網站或本機 HTTP 伺服器開啟此頁，並確認此檔案與 index.html、leaderboard.user.js 位於同一目錄。');
+      return;
+    }
+
+    timeout = setTimeout(() => reportError('遊戲載入時間過長。請檢查網路及同目錄的 index.html。'), 15000);
+    frame.addEventListener('error', () => reportError('無法載入遊戲。請確認同目錄的 index.html 可正常開啟。'));
+    frame.addEventListener('load', () => {
+      clearTimeout(timeout);
+      if (resizeObserver) resizeObserver.disconnect();
+      let doc;
+      try {
+        doc = frame.contentDocument;
+        if (!doc || !doc.querySelector('main.app') || !doc.getElementById('overlay')) throw new Error('game not found');
+      } catch (_) {
+        reportError('無法讀取遊戲頁面。請確認 index.html 位於同一網站與目錄，且頁面沒有禁止嵌入。');
+        return;
+      }
+
+      // 不改遊戲檔案；只在嵌入的頁面加上樣式，讓 iframe 能隨內容縮放。
+      const sizing = doc.createElement('style');
+      sizing.textContent = 'html, body { min-height: 0 !important; height: auto !important; }';
+      doc.head.append(sizing);
+      function resize() {
+        scheduled = false;
+        const app = doc.querySelector('main.app');
+        if (!app) return;
+        const bodyStyle = frame.contentWindow.getComputedStyle(doc.body);
+        const bottomPadding = parseFloat(bodyStyle.paddingBottom) || 0;
+        const height = Math.ceil(app.getBoundingClientRect().bottom + bottomPadding);
+        if (height > 0) frame.style.height = Math.max(600, height) + 'px';
+      }
+      function scheduleResize() {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(resize);
+      }
+      if ('ResizeObserver' in window) {
+        resizeObserver = new ResizeObserver(scheduleResize);
+        resizeObserver.observe(doc.querySelector('main.app'));
+      }
+      frame.contentWindow.addEventListener('resize', scheduleResize);
+      doc.addEventListener('load', scheduleResize, true);
+      scheduleResize();
+
+      // iframe 已完成載入，此時原本的 main.js 已執行；再附加排行榜功能。
+      if (doc.getElementById('hwg-board')) {
+        status.textContent = '';
+        scheduleResize();
+        return;
+      }
+      const script = doc.createElement('script');
+      script.src = new URL('./leaderboard.user.js', location.href).href;
+      let scriptFailed = false;
+      frame.contentWindow.addEventListener('error', event => {
+        if (event.filename === script.src) {
+          scriptFailed = true;
+          reportError('排行榜程式執行失敗。請檢查 leaderboard.user.js 與瀏覽器主控台。');
+        }
+      });
+      script.onload = () => {
+        if (scriptFailed) return;
+        if (!doc.getElementById('hwg-board')) {
+          reportError('排行榜未能啟動。請確認使用支援的遊戲網址和正確版本的排行榜程式。');
+          return;
+        }
+        status.textContent = '';
+        scheduleResize();
+      };
+      script.onerror = () => reportError('無法載入排行榜程式。請確認 leaderboard.user.js 位於此頁同一目錄。');
+      doc.body.append(script);
+    });
+  })();
+  </script>
+</body>
+</html>
